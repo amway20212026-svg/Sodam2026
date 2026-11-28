@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SỔ ĐÁM</title>
+  <link rel="manifest" href="sodam-cauhinh.json">
+  <link rel="icon" type="image/png" href="icon.png">
+  <meta name="theme-color" content="#1E3A8A">
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --thu: #15803D;
+      --chi: #B91C1C;
+      --tim: #0369A1;
+      --xem: #7C3AED;
+      --saoluu: #374151;
+      --bg: #F1F5F9;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1E293B; padding-bottom: 30px; }
+    
+    .header { background: var(--primary); color: white; padding: 15px; text-align: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .header h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+    .btn-home { position: absolute; left: 12px; top: 12px; background: rgba(255,255,255,0.2); border: none; color: white; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; display: none; }
+
+    .home-grid { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 20px; max-width: 500px; margin: auto; }
+    .main-btn { border: none; border-radius: 14px; padding: 20px; color: white; font-size: 19px; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.12); cursor: pointer; transition: transform 0.1s; }
+    .main-btn:active { transform: scale(0.98); }
+    .bg-thu { background: var(--thu); }
+    .bg-chi { background: var(--chi); }
+    .bg-tim { background: var(--tim); }
+    .bg-xem { background: var(--xem); }
+    .bg-saoluu { background: var(--saoluu); }
+
+    .screen { display: none; padding: 15px; max-width: 600px; margin: auto; }
+    .screen.active { display: block; }
+
+    .tab-bar { display: flex; gap: 10px; margin-bottom: 15px; }
+    .tab-btn { flex: 1; padding: 12px; border: 2px solid #CBD5E1; background: white; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); margin-bottom: 15px; }
+    .stt-badge { background: #DBEAFE; color: #1E40AF; padding: 8px 12px; border-radius: 8px; font-weight: bold; text-align: center; margin-bottom: 12px; font-size: 16px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #334155; }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input, .input-row select { flex: 1; padding: 11px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 16px; width: 100%; }
+    .input-row input:focus { border-color: var(--primary); outline: none; }
+    .mic-btn { background: #EFF6FF; border: 1.5px solid #93C5FD; border-radius: 8px; width: 46px; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .mic-btn.listening { background: #FEE2E2; border-color: #EF4444; animation: pulse 1s infinite; }
+
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+    .btn-submit { width: 100%; padding: 15px; border: none; border-radius: 10px; color: white; font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+    .btn-danger { background: #DC2626; color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .btn-edit { background: #D97706; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+    .item-card { background: white; border-left: 5px solid var(--primary); padding: 12px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .item-card.thu { border-left-color: var(--thu); }
+    .item-card.chi { border-left-color: var(--chi); }
+    .item-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 16px; margin-bottom: 4px; }
+    .item-money { color: #B91C1C; font-size: 17px; }
+    .item-card.thu .item-money { color: #15803D; }
+    .item-sub { font-size: 13px; color: #475569; line-height: 1.4; }
+
+    .stat-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+    .stat-item { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px; border-radius: 10px; text-align: center; }
+    .stat-val { font-size: 18px; font-weight: bold; margin-top: 4px; }
+
+    .radio-group { display: flex; gap: 8px; margin-bottom: 12px; }
+    .radio-label { flex: 1; background: #F1F5F9; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 13px; border: 2px solid transparent; cursor: pointer; }
+    input[type="radio"]:checked + .radio-label { background: #FEE2E2; border-color: var(--chi); color: var(--chi); }
+    input[type="radio"] { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <button class="btn-home" id="btnHome" onclick="goHome()">🏠 Trang chủ</button>
+    <h1 id="headerTitle">SỔ ĐÁM</h1>
+  </div>
+
+  <!-- MÀN HÌNH CHÍNH -->
+  <div id="screen-home" class="screen active">
+    <div class="home-grid">
+      <button class="main-btn bg-thu" onclick="openScreen('thu', 'SỔ THU')">📥 SỔ THU</button>
+      <button class="main-btn bg-chi" onclick="openScreen('chi', 'SỔ CHI')">📤 SỔ CHI</button>
+      <button class="main-btn bg-tim" onclick="openScreen('tim', 'TÌM KIẾM')">🔍 TÌM KIẾM</button>
+      <button class="main-btn bg-xem" onclick="openScreen('xem', 'XEM ĐÁM')">📊 XEM ĐÁM</button>
+      <button class="main-btn bg-saoluu" onclick="openScreen('saoluu', 'SAO LƯU & IN ẤN')">💾 SAO LƯU</button>
+    </div>
+  </div>
+
+  <!-- 1. MÀN HÌNH SỔ THU -->
+  <div id="screen-thu" class="screen">
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-thu-nhap" onclick="switchSubTab('thu', 'nhap')">➕ NHẬP MỚI</button>
+      <button class="tab-btn" id="tab-thu-sua" onclick="switchSubTab('thu', 'sua')">✏️ SỬA SỔ THU</button>
+    </div>
+
+    <div id="thu-nhap" class="card">
+      <div class="stt-badge" id="thu-stt-display">Số thứ tự đám này: 1</div>
+      <input type="hidden" id="thu-edit-id">
+
+      <div class="form-group">
+        <label>Tên đám (*):</label>
+        <div class="input-row">
+          <input type="text" id="thu-tendam" list="list-dam-thu" placeholder="VD: Đám cưới con Út" oninput="updateThuSTT()">
+          <datalist id="list-dam-thu"></datalist>
+          <button class="mic-btn" onclick="startVoice('thu-tendam', false, updateThuSTT)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ngày tháng (DD/MM/YYYY):</label>
+        <div class="input-row">
+          <input type="text" id="thu-ngay" placeholder="VD: 28/11/2026">
+          <button class="mic-btn" onclick="startVoice('thu-ngay', false)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Họ và Tên (*):</label>
+        <div class="input-row">
+          <input type="text" id="thu-ten" placeholder="Nhập tên khách...">
+          <button class="mic-btn" onclick="startVoice('thu-ten', false)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Biệt danh (Bí đánh):</label>
+        <div class="input-row">
+          <input type="text" id="thu-bietdanh" placeholder="VD: Ba Râu, Tư Xe Ôm...">
+          <button class="mic-btn" onclick="startVoice('thu-bietdanh', false)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Số tiền (VNĐ) (*):</label>
+        <div class="input-row">
+          <input type="number" id="thu-tien" placeholder="VD: 500000">
+          <button class="mic-btn" onclick="startVoice('thu-tien', true)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Địa chỉ:</label>
+        <div class="input-row">
+          <input type="text" id="thu-diachi" placeholder="VD: Xóm Chợ, Ấp Tân Phú...">
+          <button class="mic-btn" onclick="startVoice('thu-diachi', false)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ghi chú:</label>
+        <div class="input-row">
+          <input type="text" id="thu-ghichu" placeholder="VD: Đi thay, Chuyển khoản...">
+          <button class="mic-btn" onclick="startVoice('thu-ghichu', false)">🎤</button>
+        </div>
+      </div>
+
+      <button class="btn-submit bg-thu" id="btn-save-thu" onclick="saveRecord('THU')">💾 LƯU & NHẬP MỚI</button>
+      <button class="btn-danger" id="btn-cancel-thu" style="display:none; width:100%; margin-top:8px;" onclick="cancelEdit('THU')">Hủy Sửa</button>
+    </div>
+
+    <div id="thu-sua" style="display:none;">
+      <div class="card">
+        <label><b>Tìm người cần sửa trong Sổ Thu:</b></label>
+        <div class="input-row" style="margin-top:6px;">
+          <input type="text" id="search-edit-thu" placeholder="Nhập tên, biệt danh, tên đám..." oninput="renderEditList('THU')">
+          <button class="mic-btn" onclick="startVoice('search-edit-thu', false, () => renderEditList('THU'))">🎤</button>
+        </div>
+      </div>
+      <div id="list-edit-thu"></div>
+    </div>
+  </div>
+
+  <!-- 2. MÀN HÌNH SỔ CHI -->
+  <div id="screen-chi" class="screen">
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-chi-nhap" onclick="switchSubTab('chi', 'nhap')">➕ NHẬP CHI</button>
+      <button class="tab-btn" id="tab-chi-sua" onclick="switchSubTab('chi', 'sua')">✏️ SỬA SỔ CHI</button>
+    </div>
+
+    <div id="chi-nhap" class="card">
+      <input type="hidden" id="chi-edit-id">
+      
+      <label style="font-weight:bold; font-size:14px; display:block; margin-bottom:6px;">Loại khoản chi:</label>
+      <div class="radio-group">
+        <input type="radio" name="loaichi" id="chi-didam" value="DI_DAM" checked>
+        <label class="radio-label" for="chi-didam">🧧 Đám đã đi (Mừng/Phúng)</label>
+
+        <input type="radio" name="loaichi" id="chi-tochuc" value="TO_CHUC">
+        <label class="radio-label" for="chi-tochuc">🎪 Chi phí tổ chức đám nhà</label>
+      </div>
+
+      <div class="stt-badge" id="chi-stt-display">Số thứ tự mục chi: 1</div>
+
+      <div class="form-group">
+        <label>Tên đám (*):</label>
+        <div class="input-row">
+          <input type="text" id="chi-tendam" list="list-dam-all" placeholder="Chọn hoặc nhập tên đám..." oninput="updateChiSTT()">
+          <datalist id="list-dam-all"></datalist>
+          <button class="mic-btn" onclick="startVoice('chi-tendam', false, updateChiSTT)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ngày tháng (DD/MM/YYYY):</label>
+        <div class="input-row">
+          <input type="text" id="chi-ngay" placeholder="VD: 28/11/2026">
+          <button class="mic-btn" onclick="startVoice('chi-ngay', false)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Họ Tên / Khoản chi (*):</label>
+        <div class="input-row">
+          <input type="text" id="chi-ten" placeholder="VD: Ông Tư hoặc Tiền rạp, Tiền cỗ...">
+          <button class="mic-btn" onclick="startVoice('chi-ten', false)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Biệt danh (Bí đánh):</label>
+        <div class="input-row">
+          <input type="text" id="chi-bietdanh" placeholder="VD: Tư Râu, Dịch vụ Hai Lúa...">
+          <button class="mic-btn" onclick="startVoice('chi-bietdanh', false)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Số tiền chi (VNĐ) (*):</label>
+        <div class="input-row">
+          <input type="number" id="chi-tien" placeholder="VD: 500000">
+          <button class="mic-btn" onclick="startVoice('chi-tien', true)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Địa chỉ:</label>
+        <div class="input-row">
+          <input type="text" id="chi-diachi" placeholder="Nhập địa chỉ...">
+          <button class="mic-btn" onclick="startVoice('chi-diachi', false)">🎤</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ghi chú:</label>
+        <div class="input-row">
+          <input type="text" id="chi-ghichu" placeholder="VD: Đã trả đủ, Gửi đi thay...">
+          <button class="mic-btn" onclick="startVoice('chi-ghichu', false)">🎤</button>
+        </div>
+      </div>
+
+      <button class="btn-submit bg-chi" id="btn-save-chi" onclick="saveRecord('CHI')">💾 LƯU & NHẬP MỚI</button>
+      <button class="btn-danger" id="btn-cancel-chi" style="display:none; width:100%; margin-top:8px;" onclick="cancelEdit('CHI')">Hủy Sửa</button>
+    </div>
+
+    <div id="chi-sua" style="display:none;">
+      <div class="card">
+        <label><b>Tìm mục cần sửa trong Sổ Chi:</b></label>
+        <div class="input-row" style="margin-top:6px;">
+          <input type="text" id="search-edit-chi" placeholder="Nhập tên, biệt danh, tên đám..." oninput="renderEditList('CHI')">
+          <button class="mic-btn" onclick="startVoice('search-edit-chi', false, () => renderEditList('CHI'))">🎤</button>
+        </div>
+      </div>
+      <div id="list-edit-chi"></div>
+    </div>
+  </div>
+
+  <!-- 3. MÀN HÌNH TÌM KIẾM -->
+  <div id="screen-tim" class="screen">
+    <div class="card">
+      <label><b>Tra cứu cả 2 sổ (Tên, Biệt danh, Địa chỉ):</b></label>
+      <div class="input-row" style="margin-top:8px;">
+        <input type="text" id="global-search" placeholder="Nhập tên, bí đánh hoặc địa chỉ..." oninput="renderGlobalSearch()">
+        <button class="mic-btn" onclick="startVoice('global-search', false, renderGlobalSearch)">🎤</button>
+      </div>
+      <div style="font-size:12px; color:#64748B; margin-top:6px;">* Chế độ chỉ xem để đối chiếu, không thể chỉnh sửa tại đây.</div>
+    </div>
+    <div id="global-search-results"></div>
+  </div>
+
+  <!-- 4. MÀN HÌNH XEM ĐÁM -->
+  <div id="screen-xem" class="screen">
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-xem-thu" onclick="switchXemTab('thu')">📥 XEM SỔ THU</button>
+      <button class="tab-btn" id="tab-xem-chi" onclick="switchXemTab('chi')">📤 XEM SỔ CHI</button>
+    </div>
+
+    <div id="xem-thu-panel">
+      <div class="card">
+        <label><b>Chọn đám để xem thống kê:</b></label>
+        <div class="input-row" style="margin-top:8px;">
+          <select id="select-xem-dam-thu" onchange="renderXemThuDetail()"></select>
+        </div>
+      </div>
+
+      <div id="xem-thu-summary" style="display:none;">
+        <div class="stat-box">
+          <div class="stat-item">
+            <div>Tổng số người</div>
+            <div class="stat-val" style="color:#1E3A8A;" id="stat-nguoi">0</div>
+          </div>
+          <div class="stat-item">
+            <div>Tổng số tiền (Thu)</div>
+            <div class="stat-val" style="color:#15803D;" id="stat-thu">0 đ</div>
+          </div>
+          <div class="stat-item">
+            <div>Tổng chi phí</div>
+            <div class="stat-val" style="color:#B91C1C;" id="stat-chi">0 đ</div>
+          </div>
+          <div class="stat-item">
+            <div>Còn dư</div>
+            <div class="stat-val" style="color:#7C3AED;" id="stat-du">0 đ</div>
+          </div>
+        </div>
+        <div id="xem-thu-list"></div>
+      </div>
+    </div>
+
+    <div id="xem-chi-panel" style="display:none;">
+      <div class="card">
+        <label><b>Lọc Sổ Chi theo tháng:</b></label>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:8px;">
+          <div>
+            <small>Từ tháng (MM/YYYY):</small>
+            <input type="text" id="chi-tu-thang" placeholder="VD: 01/2026" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+          </div>
+          <div>
+            <small>Đến tháng (MM/YYYY):</small>
+            <input type="text" id="chi-den-thang" placeholder="VD: 12/2026" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+          </div>
+        </div>
+        <button class="btn-submit bg-xem" style="margin-top:10px; padding:12px;" onclick="renderXemChiDetail()">🔍 XEM THỐNG KÊ CHI</button>
+      </div>
+
+      <div id="xem-chi-summary" style="display:none;">
+        <div class="card" style="background:#FEF2F2; border:1px solid #FECACA; text-align:center;">
+          <div style="font-weight:bold; color:#991B1B;">TỔNG TẤT CẢ CÁC ĐÁM MỤC CHI</div>
+          <div style="font-size:22px; font-weight:bold; color:#B91C1C; margin-top:4px;" id="stat-tong-chi-all">0 đ</div>
+        </div>
+        <div id="xem-chi-grouped"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MÀN HÌNH SAO LƯU & XUẤT EXCEL -->
+  <div id="screen-saoluu" class="screen">
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--primary);">1. Sao lưu & Phục hồi (Android ↔ Windows)</h3>
+      <p style="font-size:13px; color:#475569;">Xuất toàn bộ Sổ Thu & Sổ Chi thành 1 file chuẩn mở được bằng Excel trên Windows và dùng để phục hồi lại vào điện thoại.</p>
+      <button class="btn-submit bg-thu" onclick="exportBackupCSV()">⬇️ SAO LƯU DỮ LIỆU (.CSV)</button>
+      
+      <div style="margin-top:15px; border-top:1px dashed #CBD5E1; padding-top:12px;">
+        <label style="font-weight:bold; font-size:14px;">Chọn file sao lưu (.csv) để phục hồi:</label>
+        <input type="file" id="import-file" accept=".csv" style="margin-top:8px; width:100%;" onchange="importBackupCSV(event)">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0; color:#7C3AED;">2. Xuất Excel In Sổ Thu (Khổ A4)</h3>
+      <p style="font-size:13px; color:#475569;">Chỉ xuất duy nhất dữ liệu của 1 đám trong Sổ Thu, kẻ bảng sẵn để đọc trên điện thoại hoặc in ra giấy.</p>
+      <label><b>Chọn đám cần xuất file:</b></label>
+      <select id="select-export-excel-thu" style="width:100%; padding:12px; border:1.5px solid #CBD5E1; border-radius:8px; margin-top:6px; font-size:16px;"></select>
+      <button class="btn-submit bg-xem" style="margin-top:12px;" onclick="exportExcelSingleDam()">🖨️ XUẤT FILE EXCEL SỔ THU</button>
+    </div>
+  </div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sodam-offline.js').catch(() => {});
+  }
+
+  let db = JSON.parse(localStorage.getItem('SODAM_DB')) || [];
+  let stickyDamThu = localStorage.getItem('STICKY_DAM_THU') || '';
+  let stickyDamChi = localStorage.getItem('STICKY_DAM_CHI') || '';
+
+  function getTodayStr() {
+    const d = new Date();
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+  }
+
+  let stickyNgay = localStorage.getItem('STICKY_NGAY') || getTodayStr();
+
+  function saveDB() {
+    localStorage.setItem('SODAM_DB', JSON.stringify(db));
+    updateDatalists();
+  }
+
+  function goHome() {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-home').classList.add('active');
+    document.getElementById('headerTitle').innerText = 'SỔ ĐÁM';
+    document.getElementById('btnHome').style.display = 'none';
+  }
+
+  function openScreen(name, title) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.getElementById('headerTitle').innerText = title;
+    document.getElementById('btnHome').style.display = 'block';
+    updateDatalists();
+
+    if (name === 'thu') {
+      document.getElementById('thu-tendam').value = stickyDamThu;
+      document.getElementById('thu-ngay').value = stickyNgay;
+      updateThuSTT();
+    } else if (name === 'chi') {
+      document.getElementById('chi-tendam').value = stickyDamChi;
+      document.getElementById('chi-ngay').value = stickyNgay;
+      updateChiSTT();
+    } else if (name === 'tim') {
+      renderGlobalSearch();
+    } else if (name === 'xem') {
+      populateSelectDamThu('select-xem-dam-thu');
+      renderXemThuDetail();
+    } else if (name === 'saoluu') {
+      populateSelectDamThu('select-export-excel-thu');
+    }
+  }
+
+  function switchSubTab(type, tab) {
+    document.getElementById(`tab-${type}-nhap`).classList.toggle('active', tab === 'nhap');
+    document.getElementById(`tab-${type}-sua`).classList.toggle('active', tab === 'sua');
+    document.getElementById(`${type}-nhap`).style.display = tab === 'nhap' ? 'block' : 'none';
+    document.getElementById(`${type}-sua`).style.display = tab === 'sua' ? 'block' : 'none';
+    if (tab === 'sua') renderEditList(type.toUpperCase());
+  }
+
+  function switchXemTab(tab) {
+    document.getElementById('tab-xem-thu').classList.toggle('active', tab === 'thu');
+    document.getElementById('tab-xem-chi').classList.toggle('active', tab === 'chi');
+    document.getElementById('xem-thu-panel').style.display = tab === 'thu' ? 'block' : 'none';
+    document.getElementById('xem-chi-panel').style.display = tab === 'chi' ? 'block' : 'none';
+  }
+
+  function parseVietnameseMoney(text) {
+    let s = text.toLowerCase().replace(/đồng|vnđ|ngàn|nghìn/g, '000').replace(/triệu/g, '000000').replace(/rưỡi/g, '500');
+    let nums = s.replace(/[^0-9]/g, '');
+    return nums ? parseInt(nums, 10) : '';
+  }
+
+  function startVoice(inputId, isMoney = false, callback = null) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Trình duyệt trên máy này chưa hỗ trợ giọng nói. Vui lòng dùng Google Chrome trên Android!");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'vi-VN';
+    recognition.interimResults = false;
+
+    const btn = event.currentTarget;
+    btn.classList.add('listening');
+
+    recognition.onresult = (e) => {
+      let transcript = e.results[0][0].transcript;
+      if (isMoney) {
+        const parsed = parseVietnameseMoney(transcript);
+        document.getElementById(inputId).value = parsed || transcript.replace(/\D/g, '');
+      } else {
+        transcript = transcript.charAt(0).toUpperCase() + transcript.slice(1);
+        document.getElementById(inputId).value = transcript;
+      }
+      if (callback) callback();
+    };
+
+    recognition.onerror = () => alert("Không nghe rõ, vui lòng bấm Micro nói lại!");
+    recognition.onend = () => btn.classList.remove('listening');
+    recognition.start();
+  }
+
+  function updateThuSTT() {
+    const dam = document.getElementById('thu-tendam').value.trim();
+    const count = db.filter(x => x.loai === 'THU' && x.tenDam.toLowerCase() === dam.toLowerCase()).length;
+    document.getElementById('thu-stt-display').innerText = `Số thứ tự đám này: ${count + 1}`;
+  }
+
+  function updateChiSTT() {
+    const dam = document.getElementById('chi-tendam').value.trim();
+    const count = db.filter(x => x.loai === 'CHI' && x.tenDam.toLowerCase() === dam.toLowerCase()).length;
+    document.getElementById('chi-stt-display').innerText = `Số thứ tự mục chi: ${count + 1}`;
+  }
+
+  function updateDatalists() {
+    const damThuSet = [...new Set(db.filter(x => x.loai === 'THU').map(x => x.tenDam))];
+    const damAllSet = [...new Set(db.map(x => x.tenDam))];
+    document.getElementById('list-dam-thu').innerHTML = damThuSet.map(d => `<option value="${d}">`).join('');
+    document.getElementById('list-dam-all').innerHTML = damAllSet.map(d => `<option value="${d}">`).join('');
+  }
+
+  function saveRecord(loai) {
+    const prefix = loai.toLowerCase();
+    const editId = document.getElementById(`${prefix}-edit-id`).value;
+    const tenDam = document.getElementById(`${prefix}-tendam`).value.trim();
+    const ngay = document.getElementById(`${prefix}-ngay`).value.trim() || getTodayStr();
+    const ten = document.getElementById(`${prefix}-ten`).value.trim();
+    const bietDanh = document.getElementById(`${prefix}-bietdanh`).value.trim();
+    const soTien = parseInt(document.getElementById(`${prefix}-tien`).value, 10);
+    const diaChi = document.getElementById(`${prefix}-diachi`).value.trim();
+    const ghiChu = document.getElementById(`${prefix}-ghichu`).value.trim();
+    const phanLoaiChi = loai === 'CHI' ? document.querySelector('input[name="loaichi"]:checked').value : 'THU';
+
+    if (!tenDam || !ten || isNaN(soTien) || soTien <= 0) {
+      alert("Vui lòng nhập đầy đủ: Tên đám, Họ tên và Số tiền hợp lệ!");
+      return;
+    }
+
+    stickyNgay = ngay;
+    localStorage.setItem('STICKY_NGAY', stickyNgay);
+    if (loai === 'THU') {
+      stickyDamThu = tenDam;
+      localStorage.setItem('STICKY_DAM_THU', stickyDamThu);
+    } else {
+      stickyDamChi = tenDam;
+      localStorage.setItem('STICKY_DAM_CHI', stickyDamChi);
+    }
+
+    if (editId) {
+      const idx = db.findIndex(x => x.id == editId);
+      if (idx > -1) {
+        db[idx] = { ...db[idx], phanLoaiChi, tenDam, ngay, ten, bietDanh, soTien, diaChi, ghiChu };
+      }
+      cancelEdit(loai);
+      alert("Đã cập nhật thông tin thành công!");
+    } else {
+      const newRecord = {
+        id: Date.now(),
+        loai,
+        phanLoaiChi,
+        tenDam,
+        ngay,
+        ten,
+        bietDanh,
+        soTien,
+        diaChi,
+        ghiChu
+      };
+      db.push(newRecord);
+      
+      document.getElementById(`${prefix}-ten`).value = '';
+      document.getElementById(`${prefix}-bietdanh`).value = '';
+      document.getElementById(`${prefix}-tien`).value = '';
+      document.getElementById(`${prefix}-diachi`).value = '';
+      document.getElementById(`${prefix}-ghichu`).value = '';
+      document.getElementById(`${prefix}-ten`).focus();
+    }
+
+    saveDB();
+    loai === 'THU' ? updateThuSTT() : updateChiSTT();
+  }
+
+  function renderEditList(loai) {
+    const prefix = loai.toLowerCase();
+    const kw = document.getElementById(`search-edit-${prefix}`).value.toLowerCase().trim();
+    const list = db.filter(x => x.loai === loai && (
+      x.ten.toLowerCase().includes(kw) ||
+      x.bietDanh.toLowerCase().includes(kw) ||
+      x.tenDam.toLowerCase().includes(kw) ||
+      x.diaChi.toLowerCase().includes(kw)
+    )).reverse();
+
+    const container = document.getElementById(`list-edit-${prefix}`);
+    if (list.length === 0) {
+      container.innerHTML = '<div style="text-align:center; color:#64748B; padding:20px;">Không tìm thấy dữ liệu phù hợp</div>';
+      return;
+    }
+
+    container.innerHTML = list.map(item => `
+      <div class="item-card ${prefix}">
+        <div class="item-header">
+          <span>${item.ten} ${item.bietDanh ? `(${item.bietDanh})` : ''}</span>
+          <span class="item-money">${item.soTien.toLocaleString('vi-VN')} đ</span>
+        </div>
+        <div class="item-sub">
+          <b>Đám:</b> ${item.tenDam} | <b>Ngày:</b> ${item.ngay}<br>
+          <b>Đ/C:</b> ${item.diaChi || 'Không'} | <b>Ghi chú:</b> ${item.ghiChu || 'Không'}
+        </div>
+        <div style="margin-top:8px; display:flex; gap:8px;">
+          <button class="btn-edit" onclick="loadToEdit(${item.id})">✏️ Sửa dòng này</button>
+          <button class="btn-danger" style="padding:6px 10px; font-size:13px;" onclick="deleteRecord(${item.id}, '${loai}')">🗑️ Xóa</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function loadToEdit(id) {
+    const item = db.find(x => x.id === id);
+    if (!item) return;
+    const prefix = item.loai.toLowerCase();
+    switchSubTab(prefix, 'nhap');
+
+    document.getElementById(`${prefix}-edit-id`).value = item.id;
+    document.getElementById(`${prefix}-tendam`).value = item.tenDam;
+    document.getElementById(`${prefix}-ngay`).value = item.ngay;
+    document.getElementById(`${prefix}-ten`).value = item.ten;
+    document.getElementById(`${prefix}-bietdanh`).value = item.bietDanh;
+    document.getElementById(`${prefix}-tien`).value = item.soTien;
+    document.getElementById(`${prefix}-diachi`).value = item.diaChi;
+    document.getElementById(`${prefix}-ghichu`).value = item.ghiChu;
+
+    if (item.loai === 'CHI') {
+      document.getElementById(item.phanLoaiChi === 'TO_CHUC' ? 'chi-tochuc' : 'chi-didam').checked = true;
+    }
+
+    document.getElementById(`btn-save-${prefix}`).innerText = '✅ CẬP NHẬT SỬA ĐỔI';
+    document.getElementById(`btn-cancel-${prefix}`).style.display = 'block';
+  }
+
+  function cancelEdit(loai) {
+    const prefix = loai.toLowerCase();
+    document.getElementById(`${prefix}-edit-id`).value = '';
+    document.getElementById(`${prefix}-ten`).value = '';
+    document.getElementById(`${prefix}-bietdanh`).value = '';
+    document.getElementById(`${prefix}-tien`).value = '';
+    document.getElementById(`${prefix}-diachi`).value = '';
+    document.getElementById(`${prefix}-ghichu`).value = '';
+    document.getElementById(`btn-save-${prefix}`).innerText = '💾 LƯU & NHẬP MỚI';
+    document.getElementById(`btn-cancel-${prefix}`).style.display = 'none';
+  }
+
+  function deleteRecord(id, loai) {
+    if (confirm("Bạn có chắc chắn muốn XÓA dòng này không?")) {
+      db = db.filter(x => x.id !== id);
+      saveDB();
+      renderEditList(loai);
+    }
+  }
+
+  function renderGlobalSearch() {
+    const kw = document.getElementById('global-search').value.toLowerCase().trim();
+    const results = db.filter(x =>
+      x.ten.toLowerCase().includes(kw) ||
+      x.bietDanh.toLowerCase().includes(kw) ||
+      x.diaChi.toLowerCase().includes(kw)
+    ).reverse();
+
+    const container = document.getElementById('global-search-results');
+    if (results.length === 0) {
+      container.innerHTML = '<div style="text-align:center; color:#64748B; padding:20px;">Không tìm thấy thông tin</div>';
+      return;
+    }
+
+    container.innerHTML = results.map(item => `
+      <div class="item-card ${item.loai.toLowerCase()}">
+        <div class="item-header">
+          <span>[${item.loai === 'THU' ? 'SỔ THU' : 'SỔ CHI'}] ${item.ten} ${item.bietDanh ? `(${item.bietDanh})` : ''}</span>
+          <span class="item-money">${item.soTien.toLocaleString('vi-VN')} đ</span>
+        </div>
+        <div class="item-sub">
+          <b>Đám:</b> ${item.tenDam} (${item.ngay})<br>
+          <b>Địa chỉ:</b> ${item.diaChi || 'Không'} | <b>Ghi chú:</b> ${item.ghiChu || 'Không'}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function populateSelectDamThu(selectId) {
+    const damList = [...new Set(db.filter(x => x.loai === 'THU').map(x => x.tenDam))];
+    const sel = document.getElementById(selectId);
+    if (damList.length === 0) {
+      sel.innerHTML = '<option value="">-- Chưa có đám nào trong Sổ Thu --</option>';
+      return;
+    }
+    sel.innerHTML = damList.map(d => `<option value="${d}">${d}</option>`).join('');
+  }
+
+  function renderXemThuDetail() {
+    const dam = document.getElementById('select-xem-dam-thu').value;
+    const summaryBox = document.getElementById('xem-thu-summary');
+    if (!dam) {
+      summaryBox.style.display = 'none';
+      return;
+    }
+    summaryBox.style.display = 'block';
+
+    const thuList = db.filter(x => x.loai === 'THU' && x.tenDam === dam);
+    const chiList = db.filter(x => x.loai === 'CHI' && x.tenDam.toLowerCase() === dam.toLowerCase());
+
+    const tongNguoi = thuList.length;
+    const tongThu = thuList.reduce((sum, x) => sum + x.soTien, 0);
+    const tongChi = chiList.reduce((sum, x) => sum + x.soTien, 0);
+    const conDu = tongThu - tongChi;
+
+    document.getElementById('stat-nguoi').innerText = tongNguoi + ' người';
+    document.getElementById('stat-thu').innerText = tongThu.toLocaleString('vi-VN') + ' đ';
+    document.getElementById('stat-chi').innerText = tongChi.toLocaleString('vi-VN') + ' đ';
+    document.getElementById('stat-du').innerText = conDu.toLocaleString('vi-VN') + ' đ';
+
+    document.getElementById('xem-thu-list').innerHTML = thuList.map((item, idx) => `
+      <div class="item-card thu">
+        <div class="item-header">
+          <span>#${idx + 1}. ${item.ten} ${item.bietDanh ? `(${item.bietDanh})` : ''}</span>
+          <span class="item-money">${item.soTien.toLocaleString('vi-VN')} đ</span>
+        </div>
+        <div class="item-sub">Đ/C: ${item.diaChi || 'Không'} | Ghi chú: ${item.ghiChu || 'Không'}</div>
+      </div>
+    `).join('');
+  }
+
+  function parseMonthYear(str) {
+    const parts = str.trim().split('/');
+    if (parts.length !== 2) return null;
+    return parseInt(parts[1] + parts[0].padStart(2, '0'), 10);
+  }
+
+  function extractMonthYearFromDate(dateStr) {
+    const parts = dateStr.trim().split('/');
+    if (parts.length !== 3) return null;
+    return parseInt(parts[2] + parts[1].padStart(2, '0'), 10);
+  }
+
+  function renderXemChiDetail() {
+    const tuStr = document.getElementById('chi-tu-thang').value;
+    const denStr = document.getElementById('chi-den-thang').value;
+    const tuVal = parseMonthYear(tuStr);
+    const denVal = parseMonthYear(denStr) || tuVal;
+
+    const chiList = db.filter(x => {
+      if (x.loai !== 'CHI') return false;
+      if (!tuVal) return true;
+      const itemVal = extractMonthYearFromDate(x.ngay);
+      return itemVal && itemVal >= tuVal && itemVal <= denVal;
+    });
+
+    document.getElementById('xem-chi-summary').style.display = 'block';
+    const tongAll = chiList.reduce((sum, x) => sum + x.soTien, 0);
+    document.getElementById('stat-tong-chi-all').innerText = tongAll.toLocaleString('vi-VN') + ' đ';
+
+    const grouped = {};
+    chiList.forEach(item => {
+      if (!grouped[item.tenDam]) grouped[item.tenDam] = { tong: 0, items: [] };
+      grouped[item.tenDam].tong += item.soTien;
+      grouped[item.tenDam].items.push(item);
+    });
+
+    const html = Object.keys(grouped).map(dam => `
+      <div class="item-card chi">
+        <div class="item-header">
+          <span>📌 ${dam} (${grouped[dam].items.length} mục)</span>
+          <span class="item-money">${grouped[dam].tong.toLocaleString('vi-VN')} đ</span>
+        </div>
+        <div class="item-sub">
+          ${grouped[dam].items.map(i => `• ${i.ten} (${i.ngay}): <b>${i.soTien.toLocaleString('vi-VN')} đ</b>`).join('<br>')}
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('xem-chi-grouped').innerHTML = html || '<div style="text-align:center; padding:15px;">Không có dữ liệu chi trong thời gian này</div>';
+  }
+
+  function exportBackupCSV() {
+    if (db.length === 0) {
+      alert("Sổ đang trống, chưa có dữ liệu để sao lưu!");
+      return;
+    }
+    let csv = "\uFEFFLoại Sổ,Phân Loại,Tên Đám,Ngày Tháng,Họ Tên,Biệt Danh,Số Tiền,Địa Chỉ,Ghi Chú\n";
+    db.forEach(r => {
+      const row = [r.loai, r.phanLoaiChi, r.tenDam, r.ngay, r.ten, r.bietDanh, r.soTien, r.diaChi, r.ghiChu]
+        .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(",");
+      csv += row + "\n";
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SaoLuu_SoDam_${getTodayStr().replace(/\//g, '_')}.csv`;
+    a.click();
+  }
+
+  function importBackupCSV(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+      if (lines.length < 2) {
+        alert("File không hợp lệ hoặc không có dữ liệu!");
+        return;
+      }
+
+      const imported = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+        if (!cols || cols.length < 7) continue;
+        const clean = cols.map(c => c.replace(/^"|"$/g, '').replace(/""/g, '"'));
+        imported.push({
+          id: Date.now() + i,
+          loai: clean[0] || 'THU',
+          phanLoaiChi: clean[1] || 'THU',
+          tenDam: clean[2] || '',
+          ngay: clean[3] || getTodayStr(),
+          ten: clean[4] || '',
+          bietDanh: clean[5] || '',
+          soTien: parseInt(clean[6], 10) || 0,
+          diaChi: clean[7] || '',
+          ghiChu: clean[8] || ''
+        });
+      }
+
+      if (confirm(`Tìm thấy ${imported.length} dòng dữ liệu.\n- Bấm OK để GHI ĐÈ toàn bộ sổ hiện tại.\n- Bấm Hủy để GỘP THÊM vào sổ hiện tại.`)) {
+        db = imported;
+      } else {
+        db = db.concat(imported);
+      }
+      saveDB();
+      alert("Phục hồi dữ liệu thành công!");
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function exportExcelSingleDam() {
+    const dam = document.getElementById('select-export-excel-thu').value;
+    if (!dam) {
+      alert("Vui lòng chọn một đám trong Sổ Thu để xuất file!");
+      return;
+    }
+
+    const list = db.filter(x => x.loai === 'THU' && x.tenDam === dam);
+    const tongTien = list.reduce((s, x) => s + x.soTien, 0);
+
+    let html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <h2 style="text-align:center;">SỔ THU: ${dam.toUpperCase()}</h2>
+        <p style="text-align:center;"><b>Tổng số người:</b> ${list.length} người &nbsp;|&nbsp; <b>Tổng số tiền:</b> ${tongTien.toLocaleString('vi-VN')} VNĐ</p>
+        <table border="1" style="border-collapse:collapse; width:100%; font-family:Arial; font-size:13px;">
+          <tr style="background-color:#D9E1F2; font-weight:bold; text-align:center;">
+            <th>STT</th>
+            <th>Họ và Tên</th>
+            <th>Biệt Danh</th>
+            <th>Số Tiền (VNĐ)</th>
+            <th>Địa Chỉ</th>
+            <th>Ngày Tháng</th>
+            <th>Ghi Chú</th>
+          </tr>
+    `;
+
+    list.forEach((item, idx) => {
+      html += `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${item.ten}</td>
+          <td>${item.bietDanh}</td>
+          <td style="text-align:right; font-weight:bold;">${item.soTien.toLocaleString('vi-VN')}</td>
+          <td>${item.diaChi}</td>
+          <td style="text-align:center;">${item.ngay}</td>
+          <td>${item.ghiChu}</td>
+        </tr>
+      `;
+    });
+
+    html += `
+          <tr style="background-color:#FFF2CC; font-weight:bold;">
+            <td colspan="3" style="text-align:center;">TỔNG CỘNG</td>
+            <td style="text-align:right;">${tongTien.toLocaleString('vi-VN')}</td>
+            <td colspan="3"></td>
+          </tr>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SoThu_${dam.replace(/\s+/g, '_')}.xls`;
+    a.click();
+  }
+</script>
+</body>
+</html>

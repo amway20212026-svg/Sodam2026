@@ -1,0 +1,17 @@
+{
+  "name": "SỔ ĐÁM ĐIỆN TỬ",
+  "short_name": "SỔ ĐÁM",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1E3A8A",
+  "theme_color": "#1E3A8A",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
