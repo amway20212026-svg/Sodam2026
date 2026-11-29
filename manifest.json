@@ -1,13 +1,18 @@
 {
-  "background_color": "#eef3fa",
-  "dir": "ltr",
+  "name": "SỔ ĐÁM ĐIỆN TỬ",
+  "short_name": "SỔ ĐÁM",
+  "description": "Ứng dụng quản lý Sổ Đám điện tử tiện lợi",
+  "start_url": "./index.html",
   "display": "standalone",
-  "name": "Sổ Đám 2026",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "Sổ Đám",
-  "start_url": "/",
-  "theme_color": "#1f3f86",
-  "id": "sodam2026",
-  "description": "Ứng dụng quản lý số thu chi đám, lưu danh sách offline, tìm kiếm nhanh và sao lưu dữ liệu."
+  "background_color": "#1E3A8A",
+  "theme_color": "#1E3A8A",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
 }
