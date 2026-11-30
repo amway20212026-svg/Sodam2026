@@ -1,18 +1,18 @@
+WABuilder):json
 {
   "name": "SỔ ĐÁM ĐIỆN TỬ",
   "short_name": "SỔ ĐÁM",
   "description": "Ứng dụng quản lý Sổ Đám điện tử tiện lợi",
-  "start_url": "./index.html",
+  "start_url": "/Sodam2026/index.html",
+  "scope": "/Sodam2026/",
   "display": "standalone",
   "background_color": "#1E3A8A",
   "theme_color": "#1E3A8A",
-  "orientation": "portrait",
   "icons": [
     {
       "src": "icon.jpg",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any"
+      "type": "image/jpeg"
     }
   ]
 }
